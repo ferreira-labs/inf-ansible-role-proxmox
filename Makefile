@@ -41,11 +41,16 @@ ANSIBLE_BIN := $(ANSIBLE_VENV)/bin
 .PHONY: ansible-setup ansible-lint ansible-syntax ansible-molecule
 setup:: ansible-setup
 
-ansible-setup: ## Ansible: create the tool venv from requirements-ansible.txt
-	python3 -m venv $(ANSIBLE_VENV)
-	$(ANSIBLE_BIN)/pip install -q -r requirements-ansible.txt
+ANSIBLE_DEFAULT_REQUIREMENTS := ansible-core ansible-lint molecule molecule-plugins[docker]
 
-ansible-lint: ## Ansible: ansible-lint (production profile)
+ansible-setup: ## Ansible: create the tool venv from requirements-ansible.txt (the default tools when it is missing)
+	python3 -m venv $(ANSIBLE_VENV)
+	@if [ -f requirements-ansible.txt ]; then $(ANSIBLE_BIN)/pip install -q -r requirements-ansible.txt; \
+	  else $(ANSIBLE_BIN)/pip install -q $(ANSIBLE_DEFAULT_REQUIREMENTS); fi
+	@if [ -f requirements.yml ]; then $(ANSIBLE_BIN)/ansible-galaxy install -r requirements.yml >/dev/null; fi
+
+ansible-lint: ## Ansible: ansible-lint (production profile; creates the tool venv when missing)
+	@test -x $(ANSIBLE_BIN)/ansible-lint || $(MAKE) --no-print-directory ansible-setup >/dev/null
 	$(ANSIBLE_BIN)/ansible-lint
 
 ansible-syntax: ## Ansible: syntax check of every playbook

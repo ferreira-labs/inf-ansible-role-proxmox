@@ -52,7 +52,7 @@ repos:
         files: \.md$
       - id: ansible-lint
         name: ansible-lint
-        entry: bash -c '[ -x .venv-ansible/bin/ansible-lint ] && .venv-ansible/bin/ansible-lint || ansible-lint'
+        entry: make --no-print-directory ansible-lint
         language: system
         pass_filenames: false
         files: \.(ya?ml)$
