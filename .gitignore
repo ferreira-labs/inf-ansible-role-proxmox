@@ -1,13 +1,35 @@
-# Managed by shr-foundation. Repository-specific entries go in .git/info/exclude or a nested .gitignore.
+# >>> shr-foundation (managed: edits between these markers are overwritten)
+# base
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
 *.swp
+*.swo
+*.log
+tmp/
+.cache/
 .env
 .env.*
 !.env.example
+.envrc
 *.pem
 *.key
+id_rsa*
+id_ed25519*
+known_hosts
+dist/
+build/
+coverage/
+# ansible
+*.retry
+.vagrant/
+.vault_pass
+*.vault_pass
+.venv-ansible/
+.molecule/
+# <<< shr-foundation (repository entries go below this line and are kept)
+
 __pycache__/
 .venv/
 node_modules/
@@ -15,6 +37,3 @@ node_modules/
 *.tfstate
 *.tfstate.*
 .terragrunt-cache/
-dist/
-build/
-coverage/

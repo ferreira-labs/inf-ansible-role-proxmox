@@ -1,4 +1,4 @@
-# Managed by shr-foundation. Do not edit here: change the source in shr-foundation; the next sync overwrites local edits.
+# Managed by shr-foundation. Change the source there: the next sync overwrites local edits.
 # Repository-specific targets go in Makefile.local, included at the end.
 
 # ---- base ------------------------------------------------------------------
@@ -51,8 +51,9 @@ ansible-lint: ## Ansible: ansible-lint (production profile)
 ansible-syntax: ## Ansible: syntax check of every playbook
 	@set -e; for p in playbooks/*.yml; do $(ANSIBLE_BIN)/ansible-playbook --syntax-check -i localhost, "$$p"; done
 
-ansible-molecule: ## Ansible: molecule test of every role that has a scenario (needs Docker)
-	@set -e; for r in roles/*/molecule; do (cd "$$(dirname $$r)" && ../../$(ANSIBLE_BIN)/molecule test); done
+ansible-molecule: ## Ansible: molecule test of the repository role and of every role with a scenario (needs Docker)
+	@set -e; root=$$(pwd); for m in molecule roles/*/molecule; do [ -d "$$m" ] || continue; \
+	  (cd "$$(dirname $$m)" && "$$root/$(ANSIBLE_BIN)/molecule" test --all); done
 
 test:: ansible-syntax ansible-lint
 

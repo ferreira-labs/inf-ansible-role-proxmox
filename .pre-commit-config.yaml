@@ -1,4 +1,4 @@
-# Managed by shr-foundation. Do not edit here: change the source in shr-foundation; the next sync overwrites local edits.
+# Managed by shr-foundation. Change the source there: the next sync overwrites local edits.
 default_install_hook_types:
   - pre-commit
 repos:
@@ -12,6 +12,10 @@ repos:
           - --allow-multiple-documents
       - id: check-json
       - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: mixed-line-ending
+        args:
+          - --fix=lf
       - id: check-added-large-files
         args:
           - --maxkb=1024
