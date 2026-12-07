@@ -1,0 +1,18 @@
+# Managed by shr-foundation. Do not edit here: the next sync overwrites local edits.
+name: Version Management
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - .github/**
+      - Makefile
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    uses: ferreira-labs/shr-foundation/.github/workflows/version-release.yml@main
+    secrets: inherit

@@ -1,0 +1,6 @@
+---
+- name: Write the greeting file
+  ansible.builtin.copy:
+    dest: "{{ hello_path }}"
+    content: "hello from {{ hello_name }}\n"
+    mode: "0644"

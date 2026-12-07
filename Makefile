@@ -1,0 +1,59 @@
+# Managed by shr-foundation. Do not edit here: change the source in shr-foundation; the next sync overwrites local edits.
+# Repository-specific targets go in Makefile.local, included at the end.
+
+# ---- base ------------------------------------------------------------------
+SHELL := /usr/bin/env bash
+.DEFAULT_GOAL := help
+
+.PHONY: help
+help: ## List the targets
+	@grep -hE '^[a-zA-Z0-9_.-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  %-24s %s\n", $$1, $$2}'
+
+.PHONY: setup
+setup:: ## Install the git hooks and the tools pinned in .tool-versions
+	@command -v pre-commit >/dev/null || { echo "install pre-commit first (pipx install pre-commit)"; exit 1; }
+	pre-commit install
+	@if command -v mise >/dev/null && [ -f .tool-versions ]; then mise install; fi
+
+.PHONY: lint
+lint:: ## Run every pre-commit hook on every file
+	pre-commit run --all-files
+
+.PHONY: links
+links: ## Check the relative Markdown links
+	python3 scripts/check-links.py
+
+.PHONY: test
+test:: ## Run the tests of every stack (stacks add their own)
+	@true
+
+.PHONY: build
+build:: ## Build every stack (stacks add their own)
+	@true
+
+.PHONY: check
+check:: lint links test ## Everything the pull request checks run
+
+# ---- ansible ---------------------------------------------------------------
+ANSIBLE_VENV ?= .venv-ansible
+ANSIBLE_BIN := $(ANSIBLE_VENV)/bin
+
+.PHONY: ansible-setup ansible-lint ansible-syntax ansible-molecule
+setup:: ansible-setup
+
+ansible-setup: ## Ansible: create the tool venv from requirements-ansible.txt
+	python3 -m venv $(ANSIBLE_VENV)
+	$(ANSIBLE_BIN)/pip install -q -r requirements-ansible.txt
+
+ansible-lint: ## Ansible: ansible-lint (production profile)
+	$(ANSIBLE_BIN)/ansible-lint
+
+ansible-syntax: ## Ansible: syntax check of every playbook
+	@set -e; for p in playbooks/*.yml; do $(ANSIBLE_BIN)/ansible-playbook --syntax-check -i localhost, "$$p"; done
+
+ansible-molecule: ## Ansible: molecule test of every role that has a scenario (needs Docker)
+	@set -e; for r in roles/*/molecule; do (cd "$$(dirname $$r)" && ../../$(ANSIBLE_BIN)/molecule test); done
+
+test:: ansible-syntax ansible-lint
+
+-include Makefile.local

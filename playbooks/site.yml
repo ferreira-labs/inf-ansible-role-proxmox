@@ -1,0 +1,6 @@
+---
+- name: Apply the hello role
+  hosts: all
+  gather_facts: false
+  roles:
+    - role: hello
