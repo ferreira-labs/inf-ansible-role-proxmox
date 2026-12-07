@@ -48,7 +48,7 @@ ansible-setup: ## Ansible: create the tool venv from requirements-ansible.txt (t
 	@if [ -f requirements-ansible.txt ]; then $(ANSIBLE_BIN)/pip install -q -r requirements-ansible.txt; \
 	  else $(ANSIBLE_BIN)/pip install -q $(ANSIBLE_DEFAULT_REQUIREMENTS); fi
 	@if [ -f requirements.yml ]; then $(ANSIBLE_BIN)/ansible-galaxy install -r requirements.yml >/dev/null; fi
-	@if [ -x $(ANSIBLE_BIN)/molecule ]; then $(ANSIBLE_BIN)/ansible-galaxy collection install community.docker >/dev/null; fi
+	@if [ -x $(ANSIBLE_BIN)/molecule ]; then $(ANSIBLE_BIN)/ansible-galaxy collection install community.docker ansible.posix >/dev/null; fi
 
 ansible-lint: ## Ansible: ansible-lint (production profile; creates the tool venv when missing)
 	@test -x $(ANSIBLE_BIN)/ansible-lint || $(MAKE) --no-print-directory ansible-setup >/dev/null
@@ -60,8 +60,9 @@ ansible-syntax: ## Ansible: syntax check of every playbook (playbooks/, site.yml
 	  [ "$$found" = 1 ] || echo "no playbook to check"
 
 ansible-molecule: ## Ansible: molecule test of the repository role and of every role with a scenario (needs Docker)
+# The tool venv comes first on the PATH: molecule calls ansible-playbook, which must be the venv one (docker libraries).
 	@set -e; root=$$(pwd); for m in molecule roles/*/molecule; do [ -d "$$m" ] || continue; \
-	  (cd "$$(dirname $$m)" && "$$root/$(ANSIBLE_BIN)/molecule" test --all); done
+	  (cd "$$(dirname $$m)" && PATH="$$root/$(ANSIBLE_BIN):$$PATH" "$$root/$(ANSIBLE_BIN)/molecule" test --all); done
 
 test:: ansible-syntax ansible-lint
 
