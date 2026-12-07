@@ -1,0 +1,54 @@
+# Managed by shr-foundation. Do not edit here: change the source in shr-foundation; the next sync overwrites local edits.
+default_install_hook_types:
+  - pre-commit
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args:
+          - --allow-multiple-documents
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args:
+          - --maxkb=1024
+      - id: detect-private-key
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.0
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.7
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.17.2
+    hooks:
+      - id: markdownlint-cli2
+  - repo: local
+    hooks:
+      - id: no-em-dash
+        name: no em dash
+        entry: python3 scripts/no-em-dash.py
+        language: system
+        types:
+          - text
+      - id: check-links
+        name: relative markdown links
+        entry: python3 scripts/check-links.py
+        language: system
+        pass_filenames: false
+        files: \.md$
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c '[ -x .venv-ansible/bin/ansible-lint ] && .venv-ansible/bin/ansible-lint || ansible-lint'
+        language: system
+        pass_filenames: false
+        files: \.(ya?ml)$

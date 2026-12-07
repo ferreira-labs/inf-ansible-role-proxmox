@@ -1,0 +1,14 @@
+# Managed by shr-foundation. Do not edit here: the next sync overwrites local edits.
+name: Stack Ansible
+
+on:
+  pull_request:
+    paths: ["**/*.yml", "**/*.yaml", "ansible.cfg", "requirements-ansible.txt", ".ansible-lint", "Makefile"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    uses: ferreira-labs/shr-foundation/.github/workflows/stack-ansible.yml@main
