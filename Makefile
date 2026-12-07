@@ -48,6 +48,7 @@ ansible-setup: ## Ansible: create the tool venv from requirements-ansible.txt (t
 	@if [ -f requirements-ansible.txt ]; then $(ANSIBLE_BIN)/pip install -q -r requirements-ansible.txt; \
 	  else $(ANSIBLE_BIN)/pip install -q $(ANSIBLE_DEFAULT_REQUIREMENTS); fi
 	@if [ -f requirements.yml ]; then $(ANSIBLE_BIN)/ansible-galaxy install -r requirements.yml >/dev/null; fi
+	@if [ -x $(ANSIBLE_BIN)/molecule ]; then $(ANSIBLE_BIN)/ansible-galaxy collection install community.docker >/dev/null; fi
 
 ansible-lint: ## Ansible: ansible-lint (production profile; creates the tool venv when missing)
 	@test -x $(ANSIBLE_BIN)/ansible-lint || $(MAKE) --no-print-directory ansible-setup >/dev/null
