@@ -53,8 +53,10 @@ ansible-lint: ## Ansible: ansible-lint (production profile; creates the tool ven
 	@test -x $(ANSIBLE_BIN)/ansible-lint || $(MAKE) --no-print-directory ansible-setup >/dev/null
 	$(ANSIBLE_BIN)/ansible-lint
 
-ansible-syntax: ## Ansible: syntax check of every playbook
-	@set -e; for p in playbooks/*.yml; do $(ANSIBLE_BIN)/ansible-playbook --syntax-check -i localhost, "$$p"; done
+ansible-syntax: ## Ansible: syntax check of every playbook (playbooks/, site.yml, *playbook*.yml, tests/test.yml)
+	@set -e; found=0; for p in playbooks/*.yml site.yml *playbook*.yml tests/test.yml; do [ -f "$$p" ] || continue; \
+	  found=1; $(ANSIBLE_BIN)/ansible-playbook --syntax-check -i localhost, "$$p"; done; \
+	  [ "$$found" = 1 ] || echo "no playbook to check"
 
 ansible-molecule: ## Ansible: molecule test of the repository role and of every role with a scenario (needs Docker)
 	@set -e; root=$$(pwd); for m in molecule roles/*/molecule; do [ -d "$$m" ] || continue; \
