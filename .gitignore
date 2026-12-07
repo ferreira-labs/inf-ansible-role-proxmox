@@ -37,3 +37,15 @@ node_modules/
 *.tfstate
 *.tfstate.*
 .terragrunt-cache/
+
+# Repository entries (restored after the first shr-foundation sync)
+.*.swp
+*.*~*
+*.bak
+/ansible.cfg
+/.ansible
+/.project
+/.pydevproject
+fetch/
+/.settings/
+**/__pycache__
