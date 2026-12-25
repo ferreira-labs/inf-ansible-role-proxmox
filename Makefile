@@ -61,8 +61,12 @@ ansible-syntax: ## Ansible: syntax check of every playbook (playbooks/, site.yml
 
 ansible-molecule: ## Ansible: molecule test of the repository role and of every role with a scenario (needs Docker)
 # The tool venv comes first on the PATH: molecule calls ansible-playbook, which must be the venv one (docker libraries).
+# Molecule only prints a summary; on a failure the scenario runs again with --debug, so the log shows the real error.
 	@set -e; root=$$(pwd); for m in molecule roles/*/molecule; do [ -d "$$m" ] || continue; \
-	  (cd "$$(dirname $$m)" && PATH="$$root/$(ANSIBLE_BIN):$$PATH" "$$root/$(ANSIBLE_BIN)/molecule" test --all); done
+	  (cd "$$(dirname $$m)" && export PATH="$$root/$(ANSIBLE_BIN):$$PATH" \
+	    && { "$$root/$(ANSIBLE_BIN)/molecule" test --all \
+	      || { echo "molecule failed in $$m: running it again with --debug"; \
+	           "$$root/$(ANSIBLE_BIN)/molecule" --debug test --all; exit 1; }; }); done
 
 test:: ansible-syntax ansible-lint
 
