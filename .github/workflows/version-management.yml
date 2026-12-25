@@ -15,4 +15,3 @@ permissions:
 jobs:
   release:
     uses: ferreira-labs/shr-foundation/.github/workflows/version-release.yml@main
-    secrets: inherit
